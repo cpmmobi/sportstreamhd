@@ -1,148 +1,156 @@
+import type { Metadata } from 'next'
 import React from 'react'
+import Link from 'next/link'
 import MainLayout from '@/components/layout/main-layout'
 import SimpleContactForm from '@/components/contact/simple-contact-form'
 import { Card, CardContent } from '@/components/ui/card'
+import { Mail, MessageCircle, Clock, Shield, CheckCircle } from 'lucide-react'
 
-export const metadata = {
-  title: '获取试用和报价 - SportStreamHD',
-  description: '联系我们获取个性化的体育直播流技术解决方案和报价',
+export const metadata: Metadata = {
+  title: '联系我们 - 获取试用与报价',
+  description:
+    '提交你的体育直播流对接需求（单场直播链接、RTMP 推流、100+ 全球体育电视频道或 OBS 主播机器人），专属客户经理 Bibby 在工作时段第一时间一对一响应。',
+  alternates: {
+    canonical: '/contact',
+  },
 }
 
 export default function ContactPage() {
   return (
     <MainLayout>
-      <section className="space-section bg-brand-gray-50 min-h-screen">
+      {/* Hero Section */}
+      <section className="space-section bg-gradient-to-br from-brand-secondary to-brand-primary text-white">
+        <div className="container-custom text-center">
+          <h1 className="text-responsive-h2 font-bold mb-6">
+            获取试用与报价方案
+          </h1>
+          <p className="text-body-lg max-w-2xl mx-auto leading-relaxed text-white/90">
+            花 1 分钟勾选你需要的服务、观众地区和球类，专属客户经理 Bibby 会根据你的实际业务直接给出推荐方案、清晰报价与测试安排
+          </p>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="space-section bg-brand-gray-50">
         <div className="container-custom">
-          {/* Header */}
-          <div className="text-center mb-16">
-            <h1 className="text-responsive-h2 font-bold text-brand-gray-800 mb-4">
-              获取试用和报价
-            </h1>
-            <p className="text-body-lg text-brand-gray-400 max-w-3xl mx-auto mb-8">
-              我们的专业团队将为您提供技术演示和试用体验。填写简单信息，24小时内即可开始试用。
-            </p>
-            
-            {/* Service Promise */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-              <Card className="text-center">
-                <CardContent className="p-6">
-                  <div className="text-3xl mb-3">🚀</div>
-                  <h3 className="font-semibold text-brand-gray-800 mb-2">快速试用</h3>
-                  <p className="text-small text-brand-gray-400">24小时内开通试用</p>
-                </CardContent>
-              </Card>
-              
-              <Card className="text-center">
-                <CardContent className="p-6">
-                  <div className="text-3xl mb-3">🎯</div>
-                  <h3 className="font-semibold text-brand-gray-800 mb-2">免费演示</h3>
-                  <p className="text-small text-brand-gray-400">技术演示和方案定制</p>
-                </CardContent>
-              </Card>
-              
-              <Card className="text-center">
-                <CardContent className="p-6">
-                  <div className="text-3xl mb-3">💡</div>
-                  <h3 className="font-semibold text-brand-gray-800 mb-2">专业报价</h3>
-                  <p className="text-small text-brand-gray-400">透明报价和灵活套餐</p>
-                </CardContent>
-              </Card>
+          {/* 3 Service Promise Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <Card className="text-center">
+              <CardContent className="p-6">
+                <div className="w-12 h-12 bg-brand-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
+                  <Clock className="h-6 w-6 text-brand-primary" />
+                </div>
+                <h3 className="text-h4 font-semibold text-brand-gray-800 mb-1.5">快速建联响应</h3>
+                <p className="text-small text-brand-gray-400">
+                  新加坡时间（UTC+8）10:30–20:30 内第一时间通过 Telegram / WhatsApp / 邮件联系你
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="text-center">
+              <CardContent className="p-6">
+                <div className="w-12 h-12 bg-brand-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
+                  <Shield className="h-6 w-6 text-brand-primary" />
+                </div>
+                <h3 className="text-h4 font-semibold text-brand-gray-800 mb-1.5">先看画质再合作</h3>
+                <p className="text-small text-brand-gray-400">
+                  支持提前体验
+                  <Link href="/preview" className="text-brand-primary underline mx-1">
+                    在线实时画面
+                  </Link>
+                  与
+                  <Link href="/api-console" className="text-brand-primary underline mx-1">
+                    API 调试台
+                  </Link>
+                  ，确认满意再对接
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="text-center">
+              <CardContent className="p-6">
+                <div className="w-12 h-12 bg-brand-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
+                  <CheckCircle className="h-6 w-6 text-brand-primary" />
+                </div>
+                <h3 className="text-h4 font-semibold text-brand-gray-800 mb-1.5">技术群 1 对 1 协助</h3>
+                <p className="text-small text-brand-gray-400">
+                  拉专属技术对接群，协助配好防盗链白名单、CDN 线路和联调细节，最快 1–2 天上线
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Form + Direct Contact Sidebar */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8">
+              <SimpleContactForm locale="zh" />
             </div>
-          </div>
 
-          {/* Form */}
-          <SimpleContactForm />
+            <div className="lg:col-span-4 space-y-6">
+              {/* Account Manager Card */}
+              <Card>
+                <CardContent className="p-6 space-y-4">
+                  <div>
+                    <span className="inline-block text-xs font-semibold text-brand-primary bg-brand-primary/10 px-2.5 py-1 rounded-full mb-2">
+                      专属客户经理
+                    </span>
+                    <h3 className="text-h4 font-bold text-brand-gray-800">Bibby · SportStreamHD</h3>
+                    <p className="text-small text-brand-gray-400 mt-1">
+                      提交左侧表单后我会自动收到完整需求，避免反复问答；也可以直接通过以下方式联系我：
+                    </p>
+                  </div>
 
-          {/* Additional Info */}
-          <div className="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <Card>
-              <CardContent className="p-8">
-                <h3 className="text-h3 font-semibold text-brand-gray-800 mb-4">
-                  为什么选择我们？
-                </h3>
-                <ul className="space-y-3 text-body text-brand-gray-400">
-                  <li className="flex items-start space-x-3">
-                    <span className="text-brand-success">✓</span>
-                    <span>10年专业服务经验，来自直播吧、onefootball、SportRadar的资深团队</span>
-                  </li>
-                  <li className="flex items-start space-x-3">
-                    <span className="text-brand-success">✓</span>
-                    <span>12种体育项目全覆盖，RTMP推流+直播链接双重方案</span>
-                  </li>
-                  <li className="flex items-start space-x-3">
-                    <span className="text-brand-success">✓</span>
-                    <span>专业技术保障，89.5%全球联赛覆盖度</span>
-                  </li>
-                  <li className="flex items-start space-x-3">
-                    <span className="text-brand-success">✓</span>
-                    <span>专业API接口，快速集成缩短开发周期</span>
-                  </li>
-                  <li className="flex items-start space-x-3">
-                    <span className="text-brand-success">✓</span>
-                    <span>加密货币友好支付，保护商业隐私安全</span>
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
+                  <div className="space-y-3 pt-2 border-t border-brand-gray-200 text-small">
+                    <div className="flex items-start gap-3">
+                      <MessageCircle className="h-5 w-5 text-brand-primary shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-semibold text-brand-gray-800">Telegram</div>
+                        <a
+                          href="https://t.me/smash_36"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-brand-primary hover:underline font-medium"
+                        >
+                          @smash_36
+                        </a>
+                      </div>
+                    </div>
 
-            <Card>
-              <CardContent className="p-8">
-                <h3 className="text-h3 font-semibold text-brand-gray-800 mb-4">
-                  服务流程
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex items-start space-x-3">
-                    <div className="w-6 h-6 bg-brand-primary text-white rounded-full flex items-center justify-center text-small font-medium">1</div>
-                    <div>
-                      <h4 className="font-semibold text-brand-gray-800">需求沟通</h4>
-                      <p className="text-small text-brand-gray-400">深入了解您的业务需求和技术要求</p>
+                    <div className="flex items-start gap-3">
+                      <Mail className="h-5 w-5 text-brand-primary shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-semibold text-brand-gray-800">商务邮箱</div>
+                        <a
+                          href="mailto:bibby@sportstreamhd.com"
+                          className="text-brand-primary hover:underline font-medium"
+                        >
+                          bibby@sportstreamhd.com
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <Clock className="h-5 w-5 text-brand-primary shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-semibold text-brand-gray-800">在线响应时段</div>
+                        <div className="text-brand-gray-400">每天 10:30 – 20:30（新加坡时间 UTC+8）</div>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-6 h-6 bg-brand-primary text-white rounded-full flex items-center justify-center text-small font-medium">2</div>
-                    <div>
-                      <h4 className="font-semibold text-brand-gray-800">试用演示</h4>
-                      <p className="text-small text-brand-gray-400">安排技术演示，提供试用体验</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-6 h-6 bg-brand-primary text-white rounded-full flex items-center justify-center text-small font-medium">3</div>
-                    <div>
-                      <h4 className="font-semibold text-brand-gray-800">报价提供</h4>
-                      <p className="text-small text-brand-gray-400">提供详细的服务报价和合作条款</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-6 h-6 bg-brand-primary text-white rounded-full flex items-center justify-center text-small font-medium">4</div>
-                    <div>
-                      <h4 className="font-semibold text-brand-gray-800">接口对接</h4>
-                      <p className="text-small text-brand-gray-400">1-2天快速完成技术集成</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                </CardContent>
+              </Card>
 
-          {/* Contact Alternative */}
-          <div className="mt-16 text-center">
-            <div className="bg-gradient-to-r from-brand-secondary to-brand-primary rounded-xl p-8 text-white">
-              <h3 className="text-h3 font-semibold mb-4">
-                需要紧急咨询？
-              </h3>
-              <p className="text-body-lg mb-6">
-                如果您有紧急的技术需求或希望直接沟通，欢迎通过以下方式联系我们
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <div className="flex items-center space-x-2">
-                  <span>📧</span>
-                  <span>business@sportstreamhd.com</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <span>🕒</span>
-                  <span>工作时间：周一至周五 9:00-18:00 (GMT+8)</span>
-                </div>
-              </div>
+              {/* Quick Tips Card */}
+              <Card>
+                <CardContent className="p-6 space-y-3">
+                  <h4 className="font-semibold text-brand-gray-800">填写前小贴士</h4>
+                  <ul className="space-y-2 text-small text-brand-gray-400 leading-relaxed">
+                    <li>• <strong>还没想好选链接还是推流？</strong>先选「赛事直播线路接口服务」，建联后按你的服务器情况再定就行。</li>
+                    <li>• <strong>观众主要在欧美或拉美？</strong>建议一并勾上「全球体育频道（100+ 体育台）」，很多客户会组合开通。</li>
+                    <li>• <strong>支持加密货币结算：</strong>USDT / USDC / BTC 均支持按月或按季灵活续费。</li>
+                  </ul>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </div>

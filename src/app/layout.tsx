@@ -1,18 +1,27 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import './globals.css'
-import { cn } from '@/lib/utils'
 import Script from 'next/script'
+import { Analytics } from '@vercel/analytics/next'
+import { cn } from '@/lib/utils'
+import './globals.css'
 
-const inter = Inter({ 
+const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
 })
 
+// 独立统计配置：仅在配置了 SportStreamHD 自己的 NEXT_PUBLIC_GA_ID 时加载 GA4，严禁共用主站 ID
+const GA_ID = (process.env.NEXT_PUBLIC_GA_ID || '').trim()
+const BING_UET_ID = (process.env.NEXT_PUBLIC_BING_UET_ID || '343246417').trim()
+
 export const metadata: Metadata = {
-  title: 'SportStreamHD - 专业体育视频直播流媒体服务商',
-  description: '为体育类产品开发者提供稳定、多元化的全球体育赛事直播流技术接入服务。支持RTMP推流、直播链接、API接口等多种服务形式，覆盖足球、篮球、赛车、冰球等12种体育项目。',
-  keywords: '体育直播流API, RTMP推流服务, 体育视频接口, B端体育直播解决方案',
+  title: {
+    default: 'SportStreamHD - 专业体育视频直播流媒体服务商',
+    template: '%s - SportStreamHD',
+  },
+  description:
+    '为体育网站、App、海外 OTT 平台与体育主播团队提供稳定的全球赛事直播流服务：支持播放链接、RTMP 推流、100+ 全球体育电视频道与 OBS 群组机器人，覆盖 12+ 种热门体育项目。',
+  keywords: '体育直播流, 体育视频源, RTMP赛事推流, 赛事直播链接, 全球体育电视频道, OBS体育直播源',
   authors: [{ name: 'SportStreamHD' }],
   creator: 'SportStreamHD',
   publisher: 'SportStreamHD',
@@ -21,31 +30,20 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL('https://sportstreamhd.com'),
-  alternates: {
-    canonical: '/',
-  },
+  metadataBase: new URL('https://www.sportstreamhd.com'),
   openGraph: {
     title: 'SportStreamHD - 专业体育视频直播流媒体服务商',
-    description: '10年专业服务经验，来自直播吧、onefootball、SportRadar的资深团队。12项体育全覆盖，89.5%全球联赛覆盖度。',
-    url: 'https://sportstreamhd.com',
+    description:
+      '自 2014 年以来专注体育赛事直播流技术交付，提供单场播放链接、RTMP 推流、100+ 全球体育电视频道与 OBS 主播机器人。',
+    url: 'https://www.sportstreamhd.com',
     siteName: 'SportStreamHD',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'SportStreamHD - 专业体育直播流服务商',
-      },
-    ],
     locale: 'zh_CN',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'SportStreamHD - 专业体育视频直播流媒体服务商',
-    description: '为体育类产品开发者提供稳定的全球体育赛事直播流技术接入服务',
-    images: ['/og-image.jpg'],
+    description: '为体育网站、App、IPTV 平台与解说团队提供稳定高清的全球体育赛事直播流服务',
   },
   robots: {
     index: true,
@@ -60,77 +58,57 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" className={cn(inter.variable)}>
-      <head>
-        {/* Google Analytics - 外部脚本 */}
-        <Script
-          strategy="afterInteractive"
-          src="https://www.googletagmanager.com/gtag/js?id=G-7GFBPM5LLB"
-        />
-        {/* Google Ads 转化跟踪 - 外部脚本 */}
-        <Script
-          strategy="afterInteractive"
-          src="https://www.googletagmanager.com/gtag/js?id=AW-17429360235"
-        />
-        {/* Google Analytics - 初始化脚本 */}
-        <Script
-          id="google-analytics"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-7GFBPM5LLB', {
-                page_title: document.title,
-                page_location: window.location.href,
-              });
-              gtag('config', 'AW-17429360235');
-              console.log('🔍 Google Analytics 已初始化: G-7GFBPM5LLB');
-              console.log('🎯 Google Ads 转化跟踪已初始化: AW-17429360235');
-            `,
-          }}
-        />
-        {/* Bing UET (Universal Event Tracking) */}
-        <Script
-          id="bing-uet"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function(w, d, t, u, o) {
-                w[u] = w[u] || [];
-                o.ts = (new Date).getTime();
-                var n = d.createElement(t);
-                n.src = "https://bat.bing.net/bat.js?ti=" + o.ti + ("uetq" != u ? "&q=" + u : "");
-                n.async = 1;
-                n.onload = n.onreadystatechange = function() {
-                  var s = this.readyState;
-                  s && "loaded" !== s && "complete" !== s || (o.q = w[u], w[u] = new UET(o), w[u].push("pageLoad"), n.onload = n.onreadystatechange = null)
-                };
-                var i = d.getElementsByTagName(t)[0];
-                i.parentNode.insertBefore(n, i);
-              })(window, document, "script", "uetq", {ti: "343246417", enableAutoSpaTracking: true});
-              
-              window.uetq = window.uetq || [];
-              window.uetq.push('consent', 'default', {'ad_storage': 'denied'});
-              
-              // 当用户同意后可执行以下代码:
-              // window.uetq.push('consent', 'update', {'ad_storage': 'granted'});
-            `,
-          }}
-        />
-      </head>
-      <body className={cn(
-        "min-h-screen bg-background font-sans antialiased",
-        inter.className
-      )}>
+      <body className={cn('min-h-screen bg-background font-sans antialiased', inter.className)}>
+        {GA_ID ? (
+          <>
+            <Script strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+            <Script
+              id="google-analytics"
+              strategy="afterInteractive"
+              dangerouslySetInnerHTML={{
+                __html: `
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${GA_ID}', {
+                    page_title: document.title,
+                    page_location: window.location.href
+                  });
+                `,
+              }}
+            />
+          </>
+        ) : null}
+
+        {BING_UET_ID ? (
+          <Script
+            id="bing-uet"
+            strategy="afterInteractive"
+            dangerouslySetInnerHTML={{
+              __html: `
+                (function(w, d, t, u, o) {
+                  w[u] = w[u] || [];
+                  o.ts = (new Date).getTime();
+                  var n = d.createElement(t);
+                  n.src = "https://bat.bing.net/bat.js?ti=" + o.ti + ("uetq" != u ? "&q=" + u : "");
+                  n.async = 1;
+                  n.onload = n.onreadystatechange = function() {
+                    var s = this.readyState;
+                    s && "loaded" !== s && "complete" !== s || (o.q = w[u], w[u] = new UET(o), w[u].push("pageLoad"), n.onload = n.onreadystatechange = null)
+                  };
+                  var i = d.getElementsByTagName(t)[0];
+                  i.parentNode.insertBefore(n, i);
+                })(window, document, "script", "uetq", {ti: "${BING_UET_ID}", enableAutoSpaTracking: true});
+              `,
+            }}
+          />
+        ) : null}
+
         {children}
+        <Analytics />
       </body>
     </html>
   )

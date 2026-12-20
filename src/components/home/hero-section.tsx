@@ -48,7 +48,7 @@ export default function HeroSection() {
               </h1>
               
               <p className="text-body-lg text-white/90 max-w-xl">
-                支持RTMP推流、直播链接、API接口等多种服务形式，覆盖足球、篮球、赛车、冰球等12种体育项目。
+                提供单场直播链接、RTMP 推流、100+ 全球体育电视频道与 OBS 主播机器人四种服务，覆盖足球、篮球、网球、板球、赛车、冰球等 12+ 种体育项目。
                 <span className="block mt-2 font-medium">仅提供技术流媒体服务，不涉及版权授权</span>
               </p>
             </div>
@@ -64,8 +64,15 @@ export default function HeroSection() {
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
-              
-
+              <Button variant="outline" size="lg" asChild className="bg-white/10 text-white border-white/40 hover:bg-white/20 hover:text-white">
+                <Link
+                  href="/preview"
+                  onClick={() => trackButtonClick('查看直播预览', 'hero')}
+                >
+                  <Play className="mr-2 h-4 w-4" />
+                  在线看实时画面
+                </Link>
+              </Button>
             </div>
           </div>
 
@@ -73,7 +80,17 @@ export default function HeroSection() {
           <div className="space-y-4 animate-slide-up">
             {/* API Demo */}
             <div className="bg-white/10 backdrop-blur-md rounded-xl p-5 border border-white/20">
-              <h3 className="text-h4 font-semibold text-white mb-4">API接口示例</h3>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <h3 className="text-h4 font-semibold text-white">API接口示例</h3>
+                <Link
+                  href="/api-console"
+                  onClick={() => trackButtonClick('去在线调试台', 'hero_api_card')}
+                  className="inline-flex items-center text-small font-medium text-white/90 hover:text-white bg-white/15 hover:bg-white/25 px-3 py-1 rounded-full transition-colors"
+                >
+                  去在线调试台
+                  <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                </Link>
+              </div>
               <div className="bg-black/30 rounded-lg p-4 font-mono text-small">
                 <div className="text-brand-light">GET /api/matches</div>
                 <div className="text-white/60 mt-2">

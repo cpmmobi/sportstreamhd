@@ -32,6 +32,7 @@ export interface UserSourceInfo {
   // 技术信息
   referrer: string;         // 完整referrer URL
   landingPage: string;      // 着陆页
+  uiLocale?: string;        // 界面语言（如 zh / en / zh-TW）
   
   // 设备信息
   device: DeviceInfo;
@@ -461,6 +462,7 @@ export function getUserSourceInfo(): UserSourceInfo {
     keywordSource,
     referrer: document.referrer,
     landingPage: window.location.href,
+    uiLocale: 'zh',
     device: deviceInfo,
     gclid: gclid || undefined,
     fbclid: fbclid || undefined,

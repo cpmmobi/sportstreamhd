@@ -2,11 +2,11 @@
 const nextConfig = {
   images: {
     domains: ['localhost'],
-    unoptimized: true
+    unoptimized: true,
   },
   experimental: {
-    optimizePackageImports: ['lucide-react']
-  }
+    optimizePackageImports: ['lucide-react'],
+  },
 }
 
 module.exports = nextConfig

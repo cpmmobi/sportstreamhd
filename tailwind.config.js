@@ -58,10 +58,16 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        // SportStreamHD 品牌色彩
+        // SportStreamHD 品牌色彩（保留线上原版蓝橙色系 + 兼容直播预览/表单组件色值）
         brand: {
           primary: '#0066CC',
           secondary: '#003366',
+          dark: '#004C99',
+          ink: '#0B1726',
+          muted: '#52627A',
+          line: '#D6E2F0',
+          paper: '#F5F8FC',
+          tint: '#EBF4FF',
           accent: '#FF6600',
           light: '#3399FF',
           success: '#00CC66',

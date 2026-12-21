@@ -1,13 +1,9 @@
 import nodemailer from 'nodemailer'
+import { resolveSalesContact, type SalesContact } from '@/lib/sales-contact'
 
 type MailCopy = { subject: string; text: string; html: string }
 
-const BRAND_NAME = 'SportStreamHD'
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.sportstreamhd.com'
-const MANAGER_NAME = process.env.BRAND_MANAGER_NAME || 'Bibby'
-const SUPPORT_EMAIL = process.env.BRAND_SUPPORT_EMAIL || process.env.SMTP_REPLY_TO || 'bibby@sportstreamhd.com'
-const SUPPORT_TG = (process.env.BRAND_TG_HANDLE || 'smash_36').replace(/^@/, '')
-const SUPPORT_TG_URL = SUPPORT_TG ? `https://t.me/${SUPPORT_TG}` : ''
+const SITE_URL = 'https://sportliveapi.com'
 
 function escapeHtml(value: string) {
   return value
@@ -19,37 +15,37 @@ function escapeHtml(value: string) {
 
 function wrapHtml(locale: string, body: string) {
   const brand =
-    locale === 'en' ? 'SportStreamHD · HD Sports Broadcast Delivery' : 'SportStreamHD · 高清体育赛事直播流服务'
+    locale === 'en' ? 'SportLiveAPI · Live Streaming Infrastructure' : 'SportLiveAPI · 体育赛事直播流基础设施'
   return `<!DOCTYPE html>
 <html lang="${locale === 'en' ? 'en' : locale === 'zh-TW' ? 'zh-Hant' : 'zh-Hans'}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${BRAND_NAME}</title>
+  <title>SportLiveAPI</title>
 </head>
-<body style="margin:0;padding:0;background:#F1F5FA;color:#0B1726;font-family:Arial,Helvetica,sans-serif;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F1F5FA;padding:28px 12px;">
+<body style="margin:0;padding:0;background:#F3EEEF;color:#141414;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F3EEEF;padding:28px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:2px solid #0B1726;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:2px solid #141414;">
           <tr>
-            <td style="height:6px;background:#0066CC;font-size:0;line-height:0;">&nbsp;</td>
+            <td style="height:6px;background:#FC0078;font-size:0;line-height:0;">&nbsp;</td>
           </tr>
           <tr>
             <td style="padding:28px 28px 8px 28px;">
-              <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#0066CC;font-weight:700;">SPORTSTREAMHD</p>
-              <p style="margin:8px 0 0 0;font-size:13px;color:#475569;">${escapeHtml(brand)}</p>
+              <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#FC0078;font-weight:700;">SPORTLIVE API</p>
+              <p style="margin:8px 0 0 0;font-size:13px;color:#6B6B6B;">${escapeHtml(brand)}</p>
             </td>
           </tr>
           <tr>
-            <td style="padding:8px 28px 28px 28px;font-size:15px;line-height:1.7;color:#0B1726;">
+            <td style="padding:8px 28px 28px 28px;font-size:15px;line-height:1.7;color:#141414;">
               ${body}
             </td>
           </tr>
           <tr>
-            <td style="padding:18px 28px;border-top:2px solid #0B1726;background:#EFF6FF;font-size:12px;line-height:1.6;color:#475569;">
-              <strong style="color:#0B1726;">${BRAND_NAME}</strong><br />
-              <a href="${SITE_URL}" style="color:#0066CC;text-decoration:none;">${SITE_URL.replace(/^https?:\/\//, '')}</a>
+            <td style="padding:18px 28px;border-top:2px solid #141414;background:#FFF1F7;font-size:12px;line-height:1.6;color:#6B6B6B;">
+              <strong style="color:#141414;">SportLiveAPI</strong><br />
+              <a href="${SITE_URL}" style="color:#FC0078;text-decoration:none;">${SITE_URL.replace('https://', '')}</a>
             </td>
           </tr>
         </table>
@@ -60,22 +56,18 @@ function wrapHtml(locale: string, body: string) {
 </html>`
 }
 
-function contactBlockHtml(locale: string) {
-  const tgRow = SUPPORT_TG
-    ? `<p style="margin:8px 0 0 0;font-size:14px;color:#0B1726;">Telegram: <a href="${SUPPORT_TG_URL}" style="color:#0066CC;font-weight:700;text-decoration:none;">@${escapeHtml(SUPPORT_TG)}</a></p>`
-    : ''
-  const title =
-    locale === 'en' ? 'Your Account Manager' : locale === 'zh-TW' ? '專屬客戶經理' : '专属客户经理'
+function contactBlockHtml(locale: string, manager: SalesContact) {
+  const title = locale === 'en' ? 'Your Account Manager' : locale === 'zh-TW' ? '專屬商務對接' : '专属商务对接'
   const emailLabel = locale === 'en' ? 'Email: ' : locale === 'zh-TW' ? '郵箱：' : '邮箱：'
-
-  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;border:2px solid #0B1726;background:#EFF6FF;">
+  const telegramLabel = locale === 'en' ? 'Telegram: ' : 'Telegram：'
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;border:2px solid #141414;background:#FFF1F7;">
   <tr>
-    <td style="width:6px;background:#0066CC;"></td>
+    <td style="width:6px;background:#FC0078;"></td>
     <td style="padding:16px 18px;">
-      <p style="margin:0 0 8px 0;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#0066CC;font-weight:700;">${title}</p>
-      <p style="margin:0;font-size:15px;font-weight:700;color:#0B1726;">${escapeHtml(MANAGER_NAME)}</p>
-      ${tgRow}
-      <p style="margin:4px 0 0 0;font-size:14px;color:#0B1726;">${emailLabel}<a href="mailto:${escapeHtml(SUPPORT_EMAIL)}" style="color:#0066CC;font-weight:700;text-decoration:none;">${escapeHtml(SUPPORT_EMAIL)}</a></p>
+      <p style="margin:0 0 8px 0;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#FC0078;font-weight:700;">${title}</p>
+      <p style="margin:0;font-size:15px;font-weight:700;color:#141414;">${escapeHtml(manager.name)}</p>
+      <p style="margin:8px 0 0 0;font-size:14px;color:#141414;">${telegramLabel}<a href="${manager.telegramUrl}" style="color:#FC0078;font-weight:700;text-decoration:none;">@${escapeHtml(manager.telegram)}</a></p>
+      <p style="margin:4px 0 0 0;font-size:14px;color:#141414;">${emailLabel}<a href="mailto:${escapeHtml(manager.email)}" style="color:#FC0078;font-weight:700;text-decoration:none;">${escapeHtml(manager.email)}</a></p>
     </td>
   </tr>
 </table>`
@@ -90,141 +82,158 @@ function channelFrom(contactMethod?: string): ContactChannel {
   return 'email'
 }
 
-function reachCopy(locale: string, channel: ContactChannel): { text: string; fallback: string } {
+function reachCopy(locale: string, channel: ContactChannel, manager: SalesContact): { text: string; fallback: string } {
+  const name = manager.name
   if (locale === 'en') {
     if (channel === 'telegram') {
       return {
-        text: `Your account manager, ${MANAGER_NAME}, will reach out during business hours (10:30–20:30 UTC+8) on the Telegram account you left. Please allow messages by username so we can connect quickly.`,
-        fallback: `If you prefer email or do not see our message, simply reply to this email or contact ${SUPPORT_EMAIL}.`,
+        text: `Our account manager, ${name}, will contact you at the first opportunity during business hours, 10:30–20:30 Singapore time (UTC+8), on the Telegram account you left. Please check message requests from people you have not saved, and allow others to find you by username so a direct message can get through.`,
+        fallback: 'If you prefer email, or do not receive the Telegram message, simply reply to this email. We are happy to continue the conversation here.',
       }
     }
     if (channel === 'whatsapp') {
       return {
-        text: `Your account manager, ${MANAGER_NAME}, will reach out during business hours (10:30–20:30 UTC+8) on the WhatsApp number you left.`,
-        fallback: `If you prefer email or do not see our message, simply reply to this email or contact ${SUPPORT_EMAIL}.`,
+        text: `Our account manager, ${name}, will contact you at the first opportunity during business hours, 10:30–20:30 Singapore time (UTC+8), on the WhatsApp number you left. Please watch that number for a new message, and allow messages from unsaved numbers so ours can get through.`,
+        fallback: 'If you prefer email, or do not receive the WhatsApp message, simply reply to this email. We are happy to continue the conversation here.',
       }
     }
     return {
-      text: `Your account manager, ${MANAGER_NAME}, will follow up with you directly in this mailbox with a tailored plan and quote.`,
-      fallback: 'Feel free to reply to this email with any extra match or channel details.',
+      text: `You asked us to follow up by email. Our account manager, ${name}, will continue with you in this mailbox. You are also welcome to add them on Telegram if that is more convenient.`,
+      fallback: 'Please reply to this email whenever you are ready. We are happy to continue the conversation here.',
     }
   }
   if (locale === 'zh-TW') {
     if (channel === 'telegram') {
       return {
-        text: `您的專屬客戶經理 ${MANAGER_NAME} 將在工作時段（UTC+8 10:30–20:30）內，優先透過您留下的 Telegram 與您聯繫。請留意陌生人訊息並允許透過用戶名私聊。`,
-        fallback: '若您更偏好郵件溝通，直接回覆本郵件即可。',
+        text: `我們的商務負責人 ${name} 將在新加坡時間（UTC+8）工作時段 10:30–20:30 內，第一時間透過您留下的 Telegram 與您聯繫。請留意 Telegram 的陌生人訊息請求，並允許他人透過用戶名搜尋到您、直接發起私聊，以免我們的訊息無法送達。`,
+        fallback: '若您更希望以郵件溝通，或未能收到 Telegram 訊息，直接回覆本郵件即可。我們同樣樂於在郵件中為您服務。',
       }
     }
     if (channel === 'whatsapp') {
       return {
-        text: `您的專屬客戶經理 ${MANAGER_NAME} 將在工作時段（UTC+8 10:30–20:30）內，優先透過您留下的 WhatsApp 與您聯繫。`,
-        fallback: '若您更偏好郵件溝通，直接回覆本郵件即可。',
+        text: `我們的商務負責人 ${name} 將在新加坡時間（UTC+8）工作時段 10:30–20:30 內，第一時間透過您留下的 WhatsApp 與您聯繫。請留意該號碼的新訊息，並允許陌生號碼向您發送訊息，以免我們的訊息無法送達。`,
+        fallback: '若您更希望以郵件溝通，或未能收到 WhatsApp 訊息，直接回覆本郵件即可。我們同樣樂於在郵件中為您服務。',
       }
     }
     return {
-      text: `您的專屬客戶經理 ${MANAGER_NAME} 將直接透過本郵箱與您對接方案與報價。`,
-      fallback: '歡迎隨時回覆本郵件補充您的需求。',
+      text: `您選擇透過郵件與我們聯繫。我們的商務負責人 ${name} 將直接在本郵箱與您對接。若您方便，也可以主動添加 ${name} 的 Telegram，溝通會更快。`,
+      fallback: '請直接回覆本郵件，我們會在郵件中繼續為您服務。',
     }
   }
   if (channel === 'telegram') {
     return {
-      text: `您的专属客户经理 ${MANAGER_NAME} 将在工作时段（UTC+8 10:30–20:30）内，优先通过您留下的 Telegram 与您联系。请留意陌生人消息并允许通过用户名发起私聊。`,
-      fallback: '若您更偏好邮件沟通，直接回复本邮件即可。',
+      text: `我们的商务负责人 ${name} 将在新加坡时间（UTC+8）工作时段 10:30–20:30 内，第一时间通过您留下的 Telegram 与您联系。请留意 Telegram 的陌生人消息请求，并允许他人通过用户名搜索到您、直接发起私聊，以免我们的消息无法送达。`,
+      fallback: '若您更希望以邮件沟通，或未能收到 Telegram 消息，直接回复本邮件即可。我们同样乐于在邮件中为您服务。',
     }
   }
   if (channel === 'whatsapp') {
     return {
-      text: `您的专属客户经理 ${MANAGER_NAME} 将在工作时段（UTC+8 10:30–20:30）内，优先通过您留下的 WhatsApp 与您联系。`,
-      fallback: '若您更偏好邮件沟通，直接回复本邮件即可。',
+      text: `我们的商务负责人 ${name} 将在新加坡时间（UTC+8）工作时段 10:30–20:30 内，第一时间通过您留下的 WhatsApp 与您联系。请留意该号码的新消息，并允许陌生号码向您发送消息，以免我们的消息无法送达。`,
+      fallback: '若您更希望以邮件沟通，或未能收到 WhatsApp 消息，直接回复本邮件即可。我们同样乐于在邮件中为您服务。',
     }
   }
   return {
-    text: `您的专属客户经理 ${MANAGER_NAME} 将直接通过本邮箱与您对接方案与报价。`,
-    fallback: '欢迎随时回复本邮件补充您的需求。',
+    text: `您选择通过邮件与我们联系。我们的商务负责人 ${name} 将直接在本邮箱与您对接。若您方便，也可以主动添加 ${name} 的 Telegram，沟通会更快。`,
+    fallback: '请直接回复本邮件，我们会在邮件中继续为您服务。',
   }
 }
 
-function copyFor(locale: string, channel: ContactChannel): MailCopy {
-  const reach = reachCopy(locale, channel)
-  const tgTextLine = SUPPORT_TG ? `\nTelegram: @${SUPPORT_TG}` : ''
-
+function copyFor(locale: string, channel: ContactChannel, manager: SalesContact): MailCopy {
+  const reach = reachCopy(locale, channel, manager)
   if (locale === 'en') {
     const text = `Dear Customer,
 
-Thank you for contacting ${BRAND_NAME}. We have received your enquiry and are preparing your tailored quote.
+Thank you for contacting SportLiveAPI. We have received your enquiry and are preparing a tailored follow-up for you.
 
-${reach.text}${tgTextLine}
-Email: ${SUPPORT_EMAIL}
+${reach.text}
+
+You are also welcome to contact ${manager.name} directly:
+Telegram: @${manager.telegram}
+Email: ${manager.email}
 
 ${reach.fallback}
 
-Best regards,
-${BRAND_NAME} Support
+With kind regards,
+SportLiveAPI Support
 `
     const html = wrapHtml(
       locale,
       `<p style="margin:0 0 16px 0;">Dear Customer,</p>
-<p style="margin:0 0 16px 0;">Thank you for contacting ${BRAND_NAME}. We have received your enquiry and are preparing your tailored quote.</p>
+<p style="margin:0 0 16px 0;">Thank you for contacting SportLiveAPI. We have received your enquiry and are preparing a tailored follow-up for you.</p>
 <p style="margin:0 0 16px 0;">${escapeHtml(reach.text)}</p>
-${contactBlockHtml(locale)}
+${contactBlockHtml(locale, manager)}
 <p style="margin:0 0 16px 0;">${escapeHtml(reach.fallback)}</p>
-<p style="margin:24px 0 0 0;">Best regards,<br /><strong>${BRAND_NAME} Support</strong></p>`
+<p style="margin:24px 0 0 0;">With kind regards,<br /><strong>SportLiveAPI Support</strong></p>`
     )
-    return { subject: `We have received your enquiry · ${BRAND_NAME}`, text, html }
+    return { subject: 'We have received your enquiry · SportLiveAPI', text, html }
   }
 
   if (locale === 'zh-TW') {
     const text = `尊敬的客戶，您好：
 
-感謝您聯繫 ${BRAND_NAME}。我們已收到您的諮詢，正在為您準備對應方案與報價。
+感謝您聯繫 SportLiveAPI。我們已收到您的諮詢，並正在為您準備後續對接。
 
-${reach.text}${tgTextLine}
-郵箱：${SUPPORT_EMAIL}
+${reach.text}
+
+您也可以主動聯繫 ${manager.name}：
+Telegram：@${manager.telegram}
+郵箱：${manager.email}
 
 ${reach.fallback}
 
-${BRAND_NAME} 客戶支援
+此致
+敬禮
+
+SportLiveAPI 客戶支援
 `
     const html = wrapHtml(
       locale,
       `<p style="margin:0 0 16px 0;">尊敬的客戶，您好：</p>
-<p style="margin:0 0 16px 0;">感謝您聯繫 ${BRAND_NAME}。我們已收到您的諮詢，正在為您準備對應方案與報價。</p>
+<p style="margin:0 0 16px 0;">感謝您聯繫 SportLiveAPI。我們已收到您的諮詢，並正在為您準備後續對接。</p>
 <p style="margin:0 0 16px 0;">${escapeHtml(reach.text)}</p>
-${contactBlockHtml(locale)}
+${contactBlockHtml(locale, manager)}
 <p style="margin:0 0 16px 0;">${escapeHtml(reach.fallback)}</p>
-<p style="margin:24px 0 0 0;"><strong>${BRAND_NAME} 客戶支援</strong></p>`
+<p style="margin:24px 0 0 0;">此致<br />敬禮</p>
+<p style="margin:16px 0 0 0;"><strong>SportLiveAPI 客戶支援</strong></p>`
     )
-    return { subject: `已收到您的諮詢 · ${BRAND_NAME}`, text, html }
+    return { subject: '已收到您的諮詢 · SportLiveAPI', text, html }
   }
 
   const text = `尊敬的客户，您好：
 
-感谢您联系 ${BRAND_NAME}。我们已收到您的咨询，正在为您准备对应方案与报价。
+感谢您联系 SportLiveAPI。我们已收到您的咨询，并正在为您准备后续对接。
 
-${reach.text}${tgTextLine}
-邮箱：${SUPPORT_EMAIL}
+${reach.text}
+
+您也可以主动联系 ${manager.name}：
+Telegram：@${manager.telegram}
+邮箱：${manager.email}
 
 ${reach.fallback}
 
-${BRAND_NAME} 客户支持
+此致
+敬礼
+
+SportLiveAPI 客户支持
 `
   const html = wrapHtml(
     locale,
     `<p style="margin:0 0 16px 0;">尊敬的客户，您好：</p>
-<p style="margin:0 0 16px 0;">感谢您联系 ${BRAND_NAME}。我们已收到您的咨询，正在为您准备对应方案与报价。</p>
+<p style="margin:0 0 16px 0;">感谢您联系 SportLiveAPI。我们已收到您的咨询，并正在为您准备后续对接。</p>
 <p style="margin:0 0 16px 0;">${escapeHtml(reach.text)}</p>
-${contactBlockHtml(locale)}
+${contactBlockHtml(locale, manager)}
 <p style="margin:0 0 16px 0;">${escapeHtml(reach.fallback)}</p>
-<p style="margin:24px 0 0 0;"><strong>${BRAND_NAME} 客户支持</strong></p>`
+<p style="margin:24px 0 0 0;">此致<br />敬礼</p>
+<p style="margin:16px 0 0 0;"><strong>SportLiveAPI 客户支持</strong></p>`
   )
-  return { subject: `已收到您的咨询 · ${BRAND_NAME}`, text, html }
+  return { subject: '已收到您的咨询 · SportLiveAPI', text, html }
 }
 
 export async function sendLeadConfirmation(input: {
   to: string
   locale?: string
   contactMethod?: string
+  owner?: string
 }): Promise<{ sent: boolean; error?: string }> {
   const host = process.env.SMTP_HOST
   const user = process.env.SMTP_USER
@@ -234,9 +243,10 @@ export async function sendLeadConfirmation(input: {
     return { sent: false, error: 'missing_smtp' }
   }
 
+  const manager = resolveSalesContact(input.owner)
   const port = Number(process.env.SMTP_PORT || 465)
   const locale = input.locale === 'en' || input.locale === 'zh-TW' ? input.locale : 'zh'
-  const copy = copyFor(locale, channelFrom(input.contactMethod))
+  const copy = copyFor(locale, channelFrom(input.contactMethod), manager)
   const transporter = nodemailer.createTransport({
     host,
     port,
@@ -249,9 +259,9 @@ export async function sendLeadConfirmation(input: {
 
   try {
     await transporter.sendMail({
-      from: `${BRAND_NAME} Support <${user}>`,
+      from: `SportLiveAPI Support <${user}>`,
       to: input.to,
-      replyTo: SUPPORT_EMAIL,
+      replyTo: manager.email,
       envelope: { from: user, to: input.to },
       subject: copy.subject,
       text: copy.text,

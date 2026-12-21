@@ -222,9 +222,9 @@ export function resolveBrandManager(): {
   telegram: string
 } {
   return {
-    brandName: 'SportStreamHD',
+    brandName: 'SportLiveAPI',
     managerName: 'Bibby',
-    email: 'bibby@sportstreamhd.com',
+    email: 'bibby@sportliveapi.com',
     telegram: 'smash_36',
   }
 }

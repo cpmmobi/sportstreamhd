@@ -95,13 +95,11 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-h3 font-bold text-brand-gray-800 mb-6">7. 联系我们</h2>
               <p className="text-body text-brand-gray-400 leading-relaxed mb-4">
-                如果您对本隐私政策有任何疑问或删除信息请求，请通过以下方式联系我们：
+                如果您对本隐私政策有任何疑问或删除信息请求，请通过联系表单与我们联系：
               </p>
               <div className="bg-brand-gray-50 rounded-lg p-6">
                 <p className="text-body text-brand-gray-400 leading-relaxed">
                   <strong className="text-brand-gray-800">SportStreamHD 团队</strong><br />
-                  邮箱：<a href="mailto:bibby@sportstreamhd.com" className="text-brand-primary hover:underline">bibby@sportstreamhd.com</a><br />
-                  Telegram：<a href="https://t.me/smash_36" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">@smash_36</a><br />
                   网站：<Link href="/contact" className="text-brand-primary hover:text-brand-secondary underline">联系我们页面</Link>
                 </p>
               </div>

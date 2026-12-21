@@ -4,7 +4,6 @@ import crypto from 'crypto'
 import dns from 'dns'
 import { UserSourceInfo, formatIPAddress } from '@/lib/user-source-tracker'
 import { isPublicWebsiteUrl } from '@/lib/public-website-url'
-import { sendLeadConfirmation } from '@/lib/lead-confirmation-mail'
 import { gradeLead } from '@/lib/lead-grade'
 import { buildLeadIcebreaker } from '@/lib/lead-icebreaker'
 
@@ -761,6 +760,13 @@ interface CrmPushResult {
   ownerSite?: string
   crossSite?: boolean
   larkRoutedByCrm?: boolean
+  owner?: string
+  manager?: {
+    name: string
+    email: string
+    telegram: string
+    telegramUrl: string
+  }
 }
 
 async function pushLeadToCrm(payload: Record<string, unknown>): Promise<CrmPushResult> {
@@ -979,38 +985,45 @@ export async function POST(request: NextRequest) {
 
     // 校验通过后立刻返回。建卡、飞书和确认信失败也不会改页面结果，放到响应之后再做，避免客户干等。
     const origin = request.nextUrl.origin
-    const delivery = (async () => {
-      let leadUrl = ''
-      let pushed: CrmPushResult = {}
-      if (!('formType' in formData)) {
-        try {
-          const webSource = classifyWebSource(formData.userSource, origin, clientIP)
-          pushed = await pushLeadToCrm({
-            email: formData.email,
-            contact: formData.contactMethod,
-            platform: formData.platformInfo,
-            products: formData.useCase.split(',').map((item) => item.trim()).filter(Boolean),
-            sports: formData.sportsInterests || [],
-            regions: (formData.targetCountries || '').split(',').map((item) => item.trim()).filter(Boolean),
-            stage: formData.projectStage,
-            streamerType: formData.streamerType,
-            locale: formData.userSource?.uiLocale,
-            sourceCategory: 'website',
-            sourceSite: webSource.sourceSite,
-            sourceChannel: webSource.sourceChannel,
-            source: webSource.sourceDetail,
-            userSource: formData.userSource,
-            clientIP,
-            requirements: formData.requirements,
-          })
-          if (pushed.id && pushed.crmOrigin) {
-            leadUrl = `${pushed.crmOrigin}/private/leads#${pushed.id}`
-          }
-        } catch (error) {
-          console.error('线索推送主站 CRM 失败:', error)
+    let leadUrl = ''
+    let pushed: CrmPushResult = {}
+    if (!('formType' in formData)) {
+      try {
+        const webSource = classifyWebSource(formData.userSource, origin, clientIP)
+        pushed = await pushLeadToCrm({
+          email: formData.email,
+          contact: formData.contactMethod,
+          platform: formData.platformInfo,
+          products: formData.useCase.split(',').map((item) => item.trim()).filter(Boolean),
+          sports: formData.sportsInterests || [],
+          regions: (formData.targetCountries || '').split(',').map((item) => item.trim()).filter(Boolean),
+          stage: formData.projectStage,
+          streamerType: formData.streamerType,
+          locale: formData.userSource?.uiLocale,
+          sourceCategory: 'website',
+          sourceSite: webSource.sourceSite,
+          sourceChannel: webSource.sourceChannel,
+          source: webSource.sourceDetail,
+          userSource: formData.userSource,
+          clientIP,
+          requirements: formData.requirements,
+          confirmationSent: false,
+        })
+        if (pushed.id && pushed.crmOrigin) {
+          leadUrl = `${pushed.crmOrigin}/private/leads#${pushed.id}`
         }
+      } catch (error) {
+        console.error('线索推送主站 CRM 失败:', error)
       }
+    }
+    const manager = pushed.manager || {
+      name: 'Bibby',
+      email: 'bibby@sportliveapi.com',
+      telegram: 'smash_36',
+      telegramUrl: 'https://t.me/smash_36',
+    }
 
+    const delivery = (async () => {
       // 若已跨站归因并由主站 CRM 推送到原归属站点群，则本站不再重复推自己的 Lark 群
       const repeatNote =
         pushed.attributed && !pushed.crossSite && pushed.originalLeadId
@@ -1020,21 +1033,14 @@ export async function POST(request: NextRequest) {
         ? Promise.resolve({ success: true })
         : sendToFeishu(formData, clientIP, leadUrl, repeatNote)
 
-      const [feishuResult, mailResult] = await Promise.all([
-        feishuPromise,
-        sendLeadConfirmation({
-          to: formData.email,
-          locale: formData.userSource?.uiLocale,
-          contactMethod: 'contactMethod' in formData ? formData.contactMethod : formData.phone,
-        }),
-      ])
+      const feishuResult = await feishuPromise
       console.log('📤 推送结果:', {
         feishu: pushed.larkRoutedByCrm
           ? `🔁 已归因路由至 ${pushed.ownerSite} 群（跳过本站群）`
           : feishuResult.success
             ? '✅ 成功'
             : '❌ 失败',
-        mail: mailResult.sent ? '✅ 确认信已发' : `❌ ${mailResult.error || '未发送'}`,
+        mail: pushed.id ? '确认信交由主站 SportLiveAPI 发送' : '未建卡，确认信未发送',
         lead: leadUrl || '未建卡',
       })
       if (!feishuResult.success) {
@@ -1047,14 +1053,15 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: '咨询提交成功！我们将在新加坡时间（UTC+8）工作时段 10:30–20:30 内，第一时间与您联系并提供报价。'
+      message: '咨询提交成功！我们将在新加坡时间（UTC+8）工作时段 10:30–20:30 内，第一时间与您联系并提供报价。',
+      manager,
     })
   } catch (error) {
     console.error('💥 处理表单提交时出错:', error)
     return NextResponse.json(
       { 
         success: false,
-        error: '服务器暂时繁忙，请稍后重试或直接邮件联系：bibby@sportstreamhd.com' 
+        error: '服务器暂时繁忙，请稍后重试或重新提交表单'
       },
       { status: 500 }
     )

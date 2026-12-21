@@ -85,26 +85,10 @@ export default function Footer() {
 
             {/* Support */}
             <div>
-              <h3 className="text-h4 font-semibold mb-4">专属商务对接</h3>
+              <h3 className="text-h4 font-semibold mb-4">商务对接</h3>
               <ul className="space-y-3 text-small text-white/80">
-                <li>客户经理：Bibby</li>
-                <li>
-                  Telegram：
-                  <a
-                    href="https://t.me/smash_36"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-brand-light hover:underline"
-                  >
-                    @smash_36
-                  </a>
-                </li>
-                <li>
-                  邮箱：
-                  <a href="mailto:bibby@sportstreamhd.com" className="text-brand-light hover:underline">
-                    bibby@sportstreamhd.com
-                  </a>
-                </li>
+                <li>请先提交需求表单，我们会在工作时段联系你。</li>
+                <li>每天 10:30 – 20:30（新加坡时间 UTC+8）</li>
                 <li>
                   <Link href="/contact" className="text-white hover:underline">
                     在线提交需求表单 →

@@ -111,9 +111,7 @@ export default function DisclaimerPage() {
               </CardHeader>
               <CardContent>
                 <div className="bg-brand-gray-50 rounded-lg p-5 space-y-2 text-body text-brand-gray-400">
-                  <p>如果您对本免责声明有任何疑问，请联系：</p>
-                  <p><strong>邮箱：</strong> <a href="mailto:bibby@sportstreamhd.com" className="text-brand-primary hover:underline">bibby@sportstreamhd.com</a></p>
-                  <p><strong>Telegram：</strong> <a href="https://t.me/smash_36" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">@smash_36</a></p>
+                  <p>如果您对本免责声明有任何疑问，请通过联系表单与我们联系。</p>
                   <p><strong>在线时段：</strong> 每天 10:30 – 20:30（新加坡时间 UTC+8）</p>
                 </div>
               </CardContent>

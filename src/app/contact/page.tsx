@@ -4,12 +4,12 @@ import Link from 'next/link'
 import MainLayout from '@/components/layout/main-layout'
 import SimpleContactForm from '@/components/contact/simple-contact-form'
 import { Card, CardContent } from '@/components/ui/card'
-import { Mail, MessageCircle, Clock, Shield, CheckCircle } from 'lucide-react'
+import { Clock, Shield, CheckCircle } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: '联系我们 - 获取试用与报价',
   description:
-    '提交你的体育直播流对接需求（单场直播链接、RTMP 推流、100+ 全球体育电视频道或 OBS 主播机器人），专属客户经理 Bibby 在工作时段第一时间一对一响应。',
+    '提交你的体育直播流对接需求（单场直播链接、RTMP 推流、100+ 全球体育电视频道或 OBS 主播机器人），我们会在工作时段第一时间联系你。',
   alternates: {
     canonical: '/contact',
   },
@@ -25,7 +25,7 @@ export default function ContactPage() {
             获取试用与报价方案
           </h1>
           <p className="text-body-lg max-w-2xl mx-auto leading-relaxed text-white/90">
-            花 1 分钟勾选你需要的服务、观众地区和球类，专属客户经理 Bibby 会根据你的实际业务直接给出推荐方案、清晰报价与测试安排
+            花 1 分钟勾选你需要的服务、观众地区和球类。提交后我们会根据你的实际业务给出推荐方案、清晰报价与测试安排
           </p>
         </div>
       </section>
@@ -87,56 +87,12 @@ export default function ContactPage() {
             </div>
 
             <div className="lg:col-span-4 space-y-6">
-              {/* Account Manager Card */}
               <Card>
-                <CardContent className="p-6 space-y-4">
-                  <div>
-                    <span className="inline-block text-xs font-semibold text-brand-primary bg-brand-primary/10 px-2.5 py-1 rounded-full mb-2">
-                      专属客户经理
-                    </span>
-                    <h3 className="text-h4 font-bold text-brand-gray-800">Bibby · SportStreamHD</h3>
-                    <p className="text-small text-brand-gray-400 mt-1">
-                      提交左侧表单后我会自动收到完整需求，避免反复问答；也可以直接通过以下方式联系我：
-                    </p>
-                  </div>
-
-                  <div className="space-y-3 pt-2 border-t border-brand-gray-200 text-small">
-                    <div className="flex items-start gap-3">
-                      <MessageCircle className="h-5 w-5 text-brand-primary shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-semibold text-brand-gray-800">Telegram</div>
-                        <a
-                          href="https://t.me/smash_36"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-brand-primary hover:underline font-medium"
-                        >
-                          @smash_36
-                        </a>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <Mail className="h-5 w-5 text-brand-primary shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-semibold text-brand-gray-800">商务邮箱</div>
-                        <a
-                          href="mailto:bibby@sportstreamhd.com"
-                          className="text-brand-primary hover:underline font-medium"
-                        >
-                          bibby@sportstreamhd.com
-                        </a>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <Clock className="h-5 w-5 text-brand-primary shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-semibold text-brand-gray-800">在线响应时段</div>
-                        <div className="text-brand-gray-400">每天 10:30 – 20:30（新加坡时间 UTC+8）</div>
-                      </div>
-                    </div>
-                  </div>
+                <CardContent className="p-6 space-y-3">
+                  <h3 className="text-h4 font-bold text-brand-gray-800">提交后我们会联系你</h3>
+                  <p className="text-small text-brand-gray-400 leading-relaxed">
+                    请先提交左侧表单。我们会在新加坡时间（UTC+8）10:30–20:30 内，通过你留下的 Telegram、WhatsApp 或邮箱联系你。
+                  </p>
                 </CardContent>
               </Card>
 

@@ -428,7 +428,7 @@ export default function ServicesPage() {
         <div className="container-custom text-center">
           <h2 className="text-responsive-h3 font-bold mb-4">想先看画质，还是直接看接口格式？</h2>
           <p className="text-body-lg max-w-2xl mx-auto mb-8 text-white/90">
-            你可以直接在线试看当前正在进行的比赛画面，或者打开 API 调试台查看返回数据结构；确定好方向后提交表单，客户经理 Bibby 会第一时间联系你。
+            你可以直接在线试看当前正在进行的比赛画面，或者打开 API 调试台查看返回数据结构；确定好方向后提交表单，我们会第一时间联系你。
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button variant="accent" size="lg" asChild>

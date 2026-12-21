@@ -126,6 +126,12 @@ export default function SimpleContactForm({
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [manager, setManager] = useState({
+    name: 'Bibby',
+    email: 'bibby@sportliveapi.com',
+    telegram: 'smash_36',
+    telegramUrl: 'https://t.me/smash_36',
+  })
 
   const productOptions = [
     {
@@ -480,6 +486,14 @@ export default function SimpleContactForm({
 
       const result = await response.json()
       if (result.success) {
+        if (result.manager?.name && result.manager?.email && result.manager?.telegram) {
+          setManager({
+            name: result.manager.name,
+            email: result.manager.email,
+            telegram: result.manager.telegram,
+            telegramUrl: result.manager.telegramUrl || `https://t.me/${result.manager.telegram}`,
+          })
+        }
         setIsSubmitted(true)
         trackFormSubmit('contact_form', true)
       } else {
@@ -523,26 +537,26 @@ export default function SimpleContactForm({
           <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-brand-primary">
             {l(locale, '专属客户经理', 'YOUR ACCOUNT MANAGER', '專屬客戶經理')}
           </p>
-          <p className="mt-1.5 text-base font-bold text-brand-ink">Bibby</p>
+          <p className="mt-1.5 text-base font-bold text-brand-ink">{manager.name}</p>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-brand-ink sm:text-sm">
             <span>
               Telegram:{' '}
               <a
-                href="https://t.me/smash_36"
+                href={manager.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-bold text-brand-primary hover:underline"
               >
-                @smash_36
+                @{manager.telegram}
               </a>
             </span>
             <span>
               {l(locale, '邮箱：', 'Email: ', '信箱：')}
               <a
-                href="mailto:bibby@sportstreamhd.com"
+                href={`mailto:${manager.email}`}
                 className="font-bold text-brand-primary hover:underline"
               >
-                bibby@sportstreamhd.com
+                {manager.email}
               </a>
             </span>
           </div>

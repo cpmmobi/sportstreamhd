@@ -147,7 +147,7 @@ export default function FaqClient() {
               还有具体业务场景想确认？
             </h2>
             <p className="text-body-lg text-brand-gray-400 mb-8">
-              告诉我们你的产品形态和目标观众地区，专属客户经理 Bibby 会直接给你最省事的搭配建议和报价
+              告诉我们你的产品形态和目标观众地区，提交表单后我们会给你搭配建议和报价
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" asChild>
